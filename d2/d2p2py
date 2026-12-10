@@ -1,0 +1,93 @@
+#file = open("d2/d2-input-sample.txt", "r", encoding="utf-8")
+file = open("d2/d2-input.txt", "r", encoding="utf-8")
+
+list_of_chars = list(file.readline().strip())
+
+# SORTING ALGO - THOUGHTS
+# r will ALWAYS be first letter post sort (because the robot starts on r)
+# from there it will be backwards so (v, b, g, y, o) in that order
+# If there are any repeat letters - that is the farthest the robot can go so put those letter together in the sorted list (program input)
+
+# Priority/id/index system for sorting????
+# r = 6
+# v = 5
+# b = 4
+# g = 3
+# y = 2
+# o = 1
+# Then sort that
+
+# Convert input to Priority/id/index system
+id_list = []
+for char in list_of_chars:
+    if char == 'r':
+        id_list.append(6)
+    elif char == 'v':
+        id_list.append(5)
+    elif char == 'b':
+        id_list.append(4)
+    elif char == 'g':
+        id_list.append(3)
+    elif char == 'y':
+        id_list.append(2)
+    elif char == 'o':
+        id_list.append(1)
+# Call sort function on list
+id_list.sort(reverse=True)
+#print(id_list)
+
+# Then convert it back to chars
+sorted_input_list = []
+for id in id_list:
+    if id == 6:
+        sorted_input_list.append('r')
+    elif id == 5:
+        sorted_input_list.append('v')
+    elif id == 4:
+        sorted_input_list.append('b')
+    elif id == 3:
+        sorted_input_list.append('g')
+    elif id == 2:
+        sorted_input_list.append('y')
+    elif id == 1:
+        sorted_input_list.append('o')
+print(sorted_input_list)
+
+# Pass sorted list to code below
+waypoints = ['r', 'o', 'y', 'g', 'b', 'v']
+robot_position = 0 # index of waypoints - 0
+robot_previous_waypoint = None
+distance_travelled_total = 0
+
+
+# Loop for the entire program (input file)
+for index, char in enumerate(sorted_input_list):
+
+    robot_step_counter = 0
+    # increment the robot_step_counter until I hit my desired waypoint letter
+    while(True):
+        if index == 0 and char == 'r':
+            # Case - we start on r and need to move to the next r
+            robot_previous_waypoint = waypoints[robot_position] # before moving record where the robot was
+            robot_step_counter += 6
+            robot_position = 0
+            distance_travelled_total = robot_step_counter
+            break
+        else:
+            if waypoints[robot_position] != char:
+                robot_previous_waypoint = waypoints[robot_position] # before moving record where the robot was
+                robot_position += 1
+                robot_step_counter += 1
+                if robot_position > 5:
+                    robot_position = 0
+            else: # Robot has reached the next waypoint
+                if char == robot_previous_waypoint: # Ensure robot is not where it was (robot needs to keep moving)
+                    robot_step_counter += 6
+                    # I can leave the robot where it is on the waypoints list..
+                    distance_travelled_total += robot_step_counter
+                    break
+                else: # Robot is at the waypoint AND it's NOT the same waypoint as the previous one
+                    robot_previous_waypoint = waypoints[robot_position] # before moving record where the robot was
+                    distance_travelled_total += robot_step_counter
+                    break
+print(distance_travelled_total)
